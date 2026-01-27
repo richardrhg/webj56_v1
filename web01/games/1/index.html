@@ -6,50 +6,138 @@
     <title>數字挑戰</title>
     <style>
         body {
-            font-family: sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             text-align: center;
-            padding: 50px;
-            background: #f0f0f0;
+            padding: 20px;
+            background: #222;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
         }
 
-        button {
-            padding: 15px 30px;
-            font-size: 20px;
+        h1 {
+            margin-bottom: 20px;
+            color: #00e5ff;
+        }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .num-btn {
+            width: 70px;
+            height: 70px;
+            background: #333;
+            border: 2px solid #00e5ff;
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
             cursor: pointer;
-            background: #00e5ff;
-            border: none;
-            border-radius: 5px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        button:hover {
-            background: #00b8cc;
+        .num-btn:hover {
+            background: #00e5ff;
+            color: #000;
+            transform: scale(1.1);
+        }
+
+        .num-btn.clicked {
+            visibility: hidden;
+            /* Or change style */
+            pointer-events: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: #aaa;
         }
     </style>
 </head>
 
 <body>
     <h1>數字挑戰</h1>
-    <p>這是一個範例遊戲畫面。</p>
-    <div id="game-area" style="margin: 20px 0;">
-        <p>遊戲進行中...</p>
-    </div>
-    <button onclick="finishGame()">點擊完成遊戲 (100分)</button>
+    <p>請依序點擊數字 <span id="next-num" style="color: #d500f9; font-weight:bold; font-size:1.5em;">1</span></p>
+
+    <div id="game-board"></div>
+    <div class="status" id="timer">時間: 0s</div>
 
     <script>
-        function finishGame() {
-            // Check if opened by another window
-            if (window.opener && !window.opener.closed) {
-                // Call the receiveGameResult function in the parent window
-                window.opener.receiveGameResult({
-                    score: 100,
-                    status: 'Completed'
-                });
-                // Close this window
-                window.close();
+        const totalNums = 20;
+        let currentNum = 1;
+        let startTime = Date.now();
+        let timerInterval;
+
+        function initGame() {
+            const board = document.getElementById('game-board');
+            let nums = [];
+            for (let i = 1; i <= totalNums; i++) {
+                nums.push(i);
+            }
+            // Shuffle
+            nums.sort(() => Math.random() - 0.5);
+
+            nums.forEach(n => {
+                let btn = document.createElement('div');
+                btn.className = 'num-btn';
+                btn.textContent = n;
+                btn.onclick = () => checkNum(btn, n);
+                board.appendChild(btn);
+            });
+
+            timerInterval = setInterval(() => {
+                let elapsed = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById('timer').textContent = `時間: ${elapsed}s`;
+            }, 1000);
+        }
+
+        function checkNum(btn, n) {
+            if (n === currentNum) {
+                btn.classList.add('clicked');
+                currentNum++;
+                if (currentNum > totalNums) {
+                    endGame();
+                } else {
+                    document.getElementById('next-num').textContent = currentNum;
+                }
             } else {
-                alert("無法連接到主視窗！");
+                // Wrong click effect
+                btn.style.borderColor = 'red';
+                setTimeout(() => btn.style.borderColor = '#00e5ff', 300);
             }
         }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            let timeUsed = Math.floor((Date.now() - startTime) / 1000);
+            let score = Math.max(0, 100 - timeUsed); // Elementary scoring
+
+            alert(`恭喜完成！耗時 ${timeUsed} 秒。您的得分: ${score}`);
+
+            if (window.opener && !window.opener.closed) {
+                window.opener.receiveGameResult({
+                    score: score,
+                    status: 'Completed (Time: ' + timeUsed + 's)'
+                });
+                window.close();
+            } else {
+                window.close();
+            }
+        }
+
+        initGame();
     </script>
 </body>
 

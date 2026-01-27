@@ -50,6 +50,8 @@ if ($handle = opendir($games_dir)) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script>
+        let activeGameTitle = '';
+
         // Global function to receive game results (Requirement Module 5)
         function receiveGameResult(data) {
             console.log("Game Result Received:", data);
@@ -58,11 +60,31 @@ if ($handle = opendir($games_dir)) {
             let score = data.score !== undefined ? data.score : 'N/A';
             let status = data.status !== undefined ? data.status : 'Unknown';
 
+            // Auto-save to database via AJAX
+            if (activeGameTitle) {
+                fetch('includes/save_score.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: activeGameTitle,
+                        score: score,
+                        status: status
+                    })
+                })
+                    .then(r => r.json())
+                    .then(resp => {
+                        if (resp.success) console.log("Score saved!");
+                        else console.error("Save failed:", resp.message);
+                    })
+                    .catch(err => console.error("Fetch error:", err));
+            }
+
             let message = `
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     <h4 class="alert-heading"><i class="fas fa-trophy text-warning me-2"></i>遊戲結束！</h4>
+                    <p>遊戲: <strong>${activeGameTitle}</strong></p>
                     <p>狀態: <strong>${status}</strong></p>
-                    <p class="mb-0">得分: <strong>${score}</strong></p>
+                    <p class="mb-0">得分: <strong>${score}</strong> (已記錄至歷程)</p>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             `;
@@ -70,7 +92,8 @@ if ($handle = opendir($games_dir)) {
             document.getElementById('game-result-area').innerHTML = message;
         }
 
-        function openGame(url) {
+        function openGame(url, title) {
+            activeGameTitle = title;
             window.open(url, 'GameWindow', 'width=800,height=600');
         }
     </script>
@@ -99,7 +122,8 @@ if ($handle = opendir($games_dir)) {
                                     <p class="card-text text-light fs-5">
                                         <?php echo htmlspecialchars($game['description']); ?>
                                     </p>
-                                    <button onclick="openGame('<?php echo $game['path']; ?>')"
+                                    <button
+                                        onclick="openGame('<?php echo $game['path']; ?>', '<?php echo htmlspecialchars($game['title']); ?>')"
                                         class="btn btn-login btn-lg mt-3">
                                         <i class="fas fa-play me-2"></i>開始遊戲
                                     </button>

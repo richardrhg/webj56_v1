@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <title>數字挑戰</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 50px;
+            background: #f0f0f0;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            cursor: pointer;
+            background: #00e5ff;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #00b8cc;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>數字挑戰</h1>
+    <p>這是一個範例遊戲畫面。</p>
+    <div id="game-area" style="margin: 20px 0;">
+        <p>遊戲進行中...</p>
+    </div>
+    <button onclick="finishGame()">點擊完成遊戲 (100分)</button>
+
+    <script>
+        function finishGame() {
+            // Check if opened by another window
+            if (window.opener && !window.opener.closed) {
+                // Call the receiveGameResult function in the parent window
+                window.opener.receiveGameResult({
+                    score: 100,
+                    status: 'Completed'
+                });
+                // Close this window
+                window.close();
+            } else {
+                alert("無法連接到主視窗！");
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <title>記憶大考驗</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 50px;
+            background: #fff0f5;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            cursor: pointer;
+            background: #d500f9;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #aa00c7;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>記憶大考驗</h1>
+    <p>這是一個範例遊戲畫面。</p>
+    <button onclick="finishGame()">點擊完成遊戲 (85分)</button>
+
+    <script>
+        function finishGame() {
+            if (window.opener && !window.opener.closed) {
+                window.opener.receiveGameResult({
+                    score: 85,
+                    status: 'Completed'
+                });
+                window.close();
+            } else {
+                alert("無法連接到主視窗！");
+            }
+        }
+    </script>
+</body>
+
+</html>
